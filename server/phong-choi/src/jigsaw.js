@@ -27,7 +27,7 @@ const REPORT_NEED = 3, REPORT_WIN = 24 * 3600000, REPORT_MIN_PIECES = 3, REPORT_
 const ipKey = ip => { ip = String(ip || ''); return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip; };
 const BIG_HOLD_MS = 10000, BIG_LOCK_MS = 60000;   // the biggest group: nobody carries it longer than 10 s, and whoever carried it cannot lift it again for a minute (owner, 2026-10-31)
 const FIX_MIN = 2;   // the biggest group (isBiggest) is meant from this many pieces on
-const SAVE_EVERY = 30000;   // seconds between saves of plain drops (joins save at once)
+const SAVE_EVERY = 3000;   // seconds between saves of plain drops (joins save at once)
 // KEEP_DONE (owner, 2026-10-20): a finished picture is not replaced by a new shuffle of the same picture; set false when a new picture is ready
 const MAX_SOCK_IP = 20, MIN_HOLD = 180, JOIN_WIN = 20000, JOIN_DEV = 16, JOIN_IP = 30, STRIKE_WIN = 60000, STRIKES_BAN = 5, PAID_MIN = 40, BAN_DEV = 30 * 60000, BAN_IP = 10 * 60000, BAN_STEPS = [30 * 60000, 24 * 3600000, 365 * 86400000], VER = '2026-11-20-hib';
 // HOLD RULE (owner, 2026-10-22): when someone clicks a group another player is carrying, the carrier is reminded not to hold it long and must put it down within

@@ -103,7 +103,7 @@ const JG_API = {
   drop(grp) { JG_NET.send({ t: 'drop', g: grp.id, x: c9R1(grp.x), y: c9R1(grp.y), a: Math.round(grp.a * 1000) / 1000 }); },
   tick(G, dt) {
     const h = G.held; if (!h) { JG.mvT = 0; return; }
-    JG.mvT += dt; if (JG.mvT < .1) return;
+    JG.mvT += dt; if (JG.mvT < (JG.players.length <= 1 ? 10 : .1)) return;   // alone in the room nobody sees the carried piece: only a sign of life every 10 s (the server lets go of a piece held 40 s without one); each message is billed
     const key = c9R1(h.x) + ',' + c9R1(h.y) + ',' + Math.round(h.a * 1000);
     if (key !== JG.mvKey || JG.mvT > 3) { JG.mvKey = key; JG.mvT = 0; JG_NET.send({ t: 'move', g: h.id, x: c9R1(h.x), y: c9R1(h.y), a: Math.round(h.a * 1000) / 1000 }); } else JG.mvT = .1;
   },

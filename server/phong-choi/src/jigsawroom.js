@@ -119,8 +119,7 @@ export class JigsawRoom extends DurableObject {
   // the registry learns of the numbers a little after they change (and at once when the last player leaves or the picture is finished)
   touch(now) {
     if (now) { clearTimeout(this.statT); this.statT = null; this.pushStat(); return; }
-    if (this.statT) return;
-    this.statT = setTimeout(() => { this.statT = null; this.pushStat(); }, Math.max(1500, 10000 - (Date.now() - this.statAt)));
+    if (Date.now() - this.statAt >= 60000) this.pushStat();   // no timer: a pending timer keeps the room awake (the Cloudflare bill); the list hears at most once a minute, at once on the last leave / finish
   }
   pushStat() {
     this.statAt = Date.now(); if (!this.inner || !this.meta) return;
@@ -226,7 +225,7 @@ export class JigsawReg extends DurableObject {
   }
   persist(now) {
     if (now) { clearTimeout(this.pT); this.pT = null; return this.ctx.storage.put('rooms', this.rooms); }
-    if (!this.pT) this.pT = setTimeout(() => { this.pT = null; this.ctx.storage.put('rooms', this.rooms).catch(() => {}); }, 15000);
+    if (!this.pT) this.pT = setTimeout(() => { this.pT = null; this.ctx.storage.put('rooms', this.rooms).catch(() => {}); }, 3000);   // short: the timer keeps this object awake until it fires
   }
   async fetch(req) {
     const u = new URL(req.url);
