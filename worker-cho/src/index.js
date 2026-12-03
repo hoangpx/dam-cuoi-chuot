@@ -43,6 +43,15 @@ export class Market {
     return new Response(null, { status: 101, webSocket: client });
   }
 }
+// Counts shown on the chapter cards are asked by every open page every 20 s. Each ask used to wake a Durable Object (billed while awake), so the
+// answer is kept in this isolate for a while and shared by everyone asking meanwhile (2026-12-03, the Cloudflare bill).
+const MEMO = new Map();
+function memo(key, ttl, make) {
+  const now = Date.now(), e = MEMO.get(key);
+  if (e && now - e.at < ttl) return e.p;
+  const p = make().catch(err => { if (MEMO.get(key) && MEMO.get(key).p === p) MEMO.delete(key); throw err; });
+  MEMO.set(key, { at: now, p }); return p;
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), origin = req.headers.get('Origin') || '';
@@ -50,7 +59,7 @@ export default {
       if (origin && !ORIGINS.some(o => origin === o || origin.startsWith(o + ':'))) return new Response('forbidden', { status: 403 });
       return env.MARKET.get(env.MARKET.idFromName('cho3')).fetch(req);
     }
-    if (url.pathname === '/count' || url.pathname === '/names') return env.MARKET.get(env.MARKET.idFromName('cho3')).fetch(req);
+    if (url.pathname === '/count' || url.pathname === '/names') return new Response(await memo(url.pathname, 30000, async () => (await env.MARKET.get(env.MARKET.idFromName('cho3')).fetch(req)).text()), { headers: JSON_HEAD });
     return new Response('Chợ chương IV online', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   },
 };

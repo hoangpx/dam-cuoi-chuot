@@ -28,6 +28,15 @@ export { JigsawV2, JigsawVQ, JigsawDG, JigsawDG3, JigsawLH, JigsawLY, JigsawLO, 
 export { JigsawRoom, JigsawReg } from './jigsawroom.js';
 import { frozenJg, FROZEN_COUNT } from './frozen.js';
 
+// Counts shown on the chapter cards are asked by every open page every 20 s. Each ask used to wake a Durable Object (billed while awake), so the
+// answer is kept in this isolate for a while and shared by everyone asking meanwhile (2026-12-03, the Cloudflare bill).
+const MEMO = new Map();
+function memo(key, ttl, make) {
+  const now = Date.now(), e = MEMO.get(key);
+  if (e && now - e.at < ttl) return e.p;
+  const p = make().catch(err => { if (MEMO.get(key) && MEMO.get(key).p === p) MEMO.delete(key); throw err; });
+  MEMO.set(key, { at: now, p }); return p;
+}
 const ORIGIN_OK = /^(https:\/\/(www\.)?damcuoichuot\.com|http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?|null)$/;
 const BAD = /(địt|đụ|lồn|buồi|cặc|đéo|đĩ |đỉ |fuck|shit|bitch|óc chó|chó đẻ|mẹ mày|con mẹ mày|bố mày)/i;
 const BOT_NAMES = ['Tí', 'Tèo', 'Mít', 'Bơ', 'Nhím', 'Sóc', 'Cốm', 'Bống', 'Tũn', 'Xíu', 'Na', 'Bin', 'Đậu', 'Lạc', 'Gạo', 'Nếp', 'Ngô', 'Khoai', 'Sen', 'Cải'];
@@ -159,9 +168,9 @@ export default {
       const ot = async () => (await env.JIGSAW_OT.get(env.JIGSAW_OT.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
       const nc = async () => (await env.JIGSAW_NC.get(env.JIGSAW_NC.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
       const bm = async () => (await env.JIGSAW_BM.get(env.JIGSAW_BM.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
-      if (u.pathname === '/jg-list') return new Response('{"puzzles":{"dcm":' + FROZEN_COUNT + ',"vq":' + await vq() + ',"dg":' + await dg() + ',"lh":' + await lh() + ',"ly":' + await ly() + ',"lo":' + await lo() + ',"nh":' + await nh() + ',"hb":' + await hb() + ',"tb":' + await tb() + ',"td":' + await td() + ',"cc":' + await cc() + ',"ot":' + await ot() + ',"nc":' + await nc() + ',"bm":' + await bm() + '}}', { headers: h });
+      if (u.pathname === '/jg-list') return new Response(await memo('jgl', 30000, async () => '{"puzzles":{"dcm":' + FROZEN_COUNT + ',"vq":' + await vq() + ',"dg":' + await dg() + ',"lh":' + await lh() + ',"ly":' + await ly() + ',"lo":' + await lo() + ',"nh":' + await nh() + ',"hb":' + await hb() + ',"tb":' + await tb() + ',"td":' + await td() + ',"cc":' + await cc() + ',"ot":' + await ot() + ',"nc":' + await nc() + ',"bm":' + await bm() + '}}'), { headers: h });
       const pp = u.searchParams.get('p');
-      return new Response(pp === 'vq' ? await vq() : pp === 'dg' ? await dg() : pp === 'lh' ? await lh() : pp === 'ly' ? await ly() : pp === 'lo' ? await lo() : pp === 'nh' ? await nh() : pp === 'hb' ? await hb() : pp === 'tb' ? await tb() : pp === 'td' ? await td() : pp === 'cc' ? await cc() : pp === 'ot' ? await ot() : pp === 'nc' ? await nc() : pp === 'bm' ? await bm() : FROZEN_COUNT, { headers: h });
+      return new Response(await memo('jgo' + pp, 30000, async () => pp === 'vq' ? await vq() : pp === 'dg' ? await dg() : pp === 'lh' ? await lh() : pp === 'ly' ? await ly() : pp === 'lo' ? await lo() : pp === 'nh' ? await nh() : pp === 'hb' ? await hb() : pp === 'tb' ? await tb() : pp === 'td' ? await td() : pp === 'cc' ? await cc() : pp === 'ot' ? await ot() : pp === 'nc' ? await nc() : pp === 'bm' ? await bm() : FROZEN_COUNT), { headers: h });
     }
     if (u.pathname === '/jg-sus' || u.pathname === '/jg-ban' || u.pathname === '/jg-log' || u.pathname === '/jg-reset' || u.pathname === '/jg-who' || u.pathname === '/jg-purge' || u.pathname === '/jg-revert' || u.pathname === '/jg-reports') {   // the owner's tools: who is busy, bans, the join log, a reset; ?p=dg for Đàn gà, else Vinh quy: Bearer <ADMIN secret>
       if (!env.ADMIN || req.headers.get('Authorization') !== 'Bearer ' + env.ADMIN) return new Response('forbidden', { status: 403 });

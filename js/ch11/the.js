@@ -31,7 +31,7 @@ function c11OnlinePoll() {
     c11OnlineN = j.count; const ch = chapterById(11), st = document.querySelector('#chapCards .card[data-ch="11"] .st'); if (st && ch) st.textContent = ch.progress();
   }).catch(() => {});
 }
-c11OnlinePoll(); setInterval(() => { if (!document.hidden) c11OnlinePoll(); }, 20000);
+c11OnlinePoll(); setInterval(() => { const L = document.getElementById('chapters'); if (!document.hidden && L && !L.hidden) c11OnlinePoll(); }, 60000);   // only while the chapter list shows, once a minute (each ask wakes the Worker)
 const c11SavedDay = () => { try { const s = JSON.parse(localStorage.getItem('dcc.c11') || 'null'); return s && (s.day > 1 || Object.keys(s.tiles || {}).length) ? s.day : 0; } catch (e) { return 0; } };
 registerChapter({
   id: 11, modes: [], direct: c11Open, hidden: () => !C11_DEV,

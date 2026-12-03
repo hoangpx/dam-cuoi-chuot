@@ -30,7 +30,7 @@ function ttPoll() {
     ttOnlineN = j.count; const ch = chapterById(12), st = document.querySelector('#chapCards .card[data-ch="12"] .st'); if (st && ch) st.textContent = ch.progress();
   }).catch(() => {});
 }
-ttPoll(); setInterval(() => { if (!document.hidden) ttPoll(); }, 20000);
+ttPoll(); setInterval(() => { const L = document.getElementById('chapters'); if (!document.hidden && L && !L.hidden) ttPoll(); }, 60000);
 registerChapter({
   id: 12, modes: [], direct: ttOpen, card: TT_CARD,
   progress: () => ttOnlineText() || lg('Yên tĩnh', 'Peaceful'),

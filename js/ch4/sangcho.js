@@ -341,7 +341,7 @@ function cnPollCount() {
   if (document.hidden || !$('#chapters') || $('#chapters').hidden) return;
   fetch(CN_HTTP + '/count').then(r => r.json()).then(j => { if (typeof j.count === 'number') cnOnCount = j.count; }).catch(() => {});
 }
-setInterval(cnPollCount, 20000); setTimeout(cnPollCount, 2500);
+setInterval(cnPollCount, 60000); setTimeout(cnPollCount, 2500);
 setInterval(() => {                            // the card is rebuilt each time the list shows: write the count into it again
   const st = document.querySelector('#chapCards .card[data-ch="4"] .st'); if (!st || cnOnCount === null) return;
   if (!st.dataset.on || st.dataset.on !== String(cnOnCount)) { st.dataset.on = String(cnOnCount); st.innerHTML = (st.dataset.base || (st.dataset.base = st.innerHTML)) + (cnOnCount > 0 ? ` · <span class="cnLive">●</span> ${cnOnCount} đang buôn` : ''); }

@@ -96,6 +96,16 @@ export class Village {
     return new Response(null, { status: 101, webSocket: client });
   }
 }
+// Counts shown on the chapter cards are asked by every open page every 20 s. Each ask used to wake a Durable Object (billed while awake), so the
+// answer is kept in this isolate for a while and shared by everyone asking meanwhile (2026-12-03, the Cloudflare bill).
+const MEMO = new Map();
+function memo(key, ttl, make) {
+  const now = Date.now(), e = MEMO.get(key);
+  if (e && now - e.at < ttl) return e.p;
+  const p = make().catch(err => { if (MEMO.get(key) && MEMO.get(key).p === p) MEMO.delete(key); throw err; });
+  MEMO.set(key, { at: now, p }); return p;
+}
+const COUNT_HEAD = { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), origin = req.headers.get('Origin') || '';
@@ -103,14 +113,15 @@ export default {
       if (origin && !ORIGINS.some(o => origin === o || origin.startsWith(o + ':'))) return new Response('forbidden', { status: 403 });
       return env.VILLAGE.get(env.VILLAGE.idFromName('lang2')).fetch(req);
     }
-    if (url.pathname === '/count') return env.VILLAGE.get(env.VILLAGE.idFromName('lang2')).fetch(req);
+    if (url.pathname === '/count') return new Response(await memo('count', 30000, async () => (await env.VILLAGE.get(env.VILLAGE.idFromName('lang2')).fetch(req)).text()), { headers: COUNT_HEAD });
     // Góc Tĩnh Tâm: its own object (the same Hub code), so its count and its players are apart from the village's. A running object keeps
     // its old code while anyone is connected: after changing the code, rename it (tinhtam → … → tinhtam4 → …) as for the village
     if (url.pathname === '/tt/ws') {
       if (origin && !ORIGINS.some(o => origin === o || origin.startsWith(o + ':'))) return new Response('forbidden', { status: 403 });
       return env.VILLAGE.get(env.VILLAGE.idFromName(TT_NOW)).fetch(req);
     }
-    if (url.pathname === '/tt/count' || url.pathname === '/tt/stats') return env.VILLAGE.get(env.VILLAGE.idFromName(TT_NOW)).fetch(req);
+    if (url.pathname === '/tt/count') return new Response(await memo('ttcount', 30000, async () => (await env.VILLAGE.get(env.VILLAGE.idFromName(TT_NOW)).fetch(req)).text()), { headers: COUNT_HEAD });
+    if (url.pathname === '/tt/stats') return env.VILLAGE.get(env.VILLAGE.idFromName(TT_NOW)).fetch(req);
     return new Response('Làng Vũ Đại online', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   },
 };

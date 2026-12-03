@@ -90,7 +90,7 @@ const jgPeek = () => location.search.indexOf('xemly') >= 0;   // ?xemly: the own
 const jgGone = pz => { const i = JG.list && JG.list[pz.id]; return !!(pz.hideMin && !jgPeek() && i && i.done && i.since && i.took > 0 && Date.now() - (i.since + i.took) > pz.hideMin * 60000); };
 const jgShown = () => JG_PUZZLES.filter(pz => !jgGone(pz) && (!pz.after || jgPeek() || jgFin(JG.list && JG.list[pz.after])));
 function jgListAsk(force) {
-  if (JG.listBusy || (!force && Date.now() - JG.listAt < 15000)) return; JG.listBusy = true; JG.listAt = Date.now();
+  if (JG.listBusy || (!force && Date.now() - JG.listAt < 60000)) return; JG.listBusy = true; JG.listAt = Date.now();
   const rooms = fetch(JG_BASE + '/jgr/list?dev=' + encodeURIComponent(p4Device())).then(r => r.json()).then(j => { if (j && j.rooms) { JG.rooms = j.rooms; JG.roomsMeta = { canCreate: !!j.canCreate, total: j.total || 0 }; jgrThumbs(); } }).catch(() => {});
   const prints = fetch(JG_LIST_URL).then(r => r.json()).then(j => { if (j && j.puzzles) JG.list = j.puzzles; }).catch(() => {});
   Promise.all([rooms, prints]).then(() => { JG.listBusy = false; });
