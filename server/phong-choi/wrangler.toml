@@ -71,6 +71,10 @@ name = "JIGSAW_BM"
 class_name = "JigsawBM"
 
 [[durable_objects.bindings]]
+name = "JIGSAW_TC"
+class_name = "JigsawTC"
+
+[[durable_objects.bindings]]
 name = "JIGSAW_ROOM"
 class_name = "JigsawRoom"
 
@@ -181,3 +185,8 @@ new_sqlite_classes = ["JigsawNC"]
 [[migrations]]
 tag = "v21"
 new_sqlite_classes = ["JigsawBM"]
+
+# 2026-12-04: the sixteenth print (Táo Công, 2200 pieces), its own object and storage
+[[migrations]]
+tag = "v22"
+new_sqlite_classes = ["JigsawTC"]
