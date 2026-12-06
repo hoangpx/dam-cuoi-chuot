@@ -4,7 +4,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { cleanPersona, cleanHistory, buildRequest, readAnswer, vnDay, MAX_MSG, PER_DEVICE, PER_IP, PER_DAY } from './chat.js';
 import { cleanItems, buildReview, readReview, RV_PER_DEVICE, RV_PER_IP, RV_PER_DAY } from './review.js';
 
-const ORIGINS = [/^https:\/\/(www\.)?damcuoichuot\.com$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, /^http:\/\/(192\.168|10)\.\d+\.\d+\.\d+(:\d+)?$/, /^http:\/\/172\.(1[6-9]|2\d|3[01])\.\d+\.\d+(:\d+)?$/];
+const ORIGINS = [/^dcc:\/\/localhost$/, /^https:\/\/(www\.)?damcuoichuot\.com$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, /^http:\/\/(192\.168|10)\.\d+\.\d+\.\d+(:\d+)?$/, /^http:\/\/172\.(1[6-9]|2\d|3[01])\.\d+\.\d+(:\d+)?$/];
 const okOrigin = o => !!o && ORIGINS.some(r => r.test(o));
 const cors = o => ({ 'access-control-allow-origin': okOrigin(o) ? o : 'https://damcuoichuot.com', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'vary': 'origin' });
 const json = (o, status, origin) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(origin) } });

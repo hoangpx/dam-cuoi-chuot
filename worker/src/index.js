@@ -2,7 +2,7 @@
    Deploy: cd worker && npx wrangler deploy (needs the owner's Cloudflare login). Free plan: the Durable Object uses SQLite storage
    (declared in wrangler.toml) although this game keeps nothing in it: all state lives in memory while players are connected. */
 import { Hub } from './hub.js';
-const ORIGINS = ['https://damcuoichuot.com', 'https://www.damcuoichuot.com', 'http://localhost', 'http://127.0.0.1'];
+const ORIGINS = ['https://damcuoichuot.com', 'https://www.damcuoichuot.com', 'http://localhost', 'http://127.0.0.1', 'dcc://localhost'];   // dcc://localhost = the iOS app (WKWebView, bundled game)
 
 // Góc Tĩnh Tâm keeps its incense in the object's storage: today's (inc:<day> = { n, ids }, one stick a player a Vietnam day) and, for the
 // owner's records (GET /tt/stats; since 2026-10-29 the game shows visitors and sticks in the corner's top right), how many sticks were ever lit (incAll) and by how many people (incPeople,

@@ -2,7 +2,7 @@
    Durable Object "market" (a Hub, see hub.js). Deploy: cd worker-cho && npx wrangler deploy. All state lives in memory while players are
    connected (the object uses SQLite storage only because the free plan needs it declared). */
 import { Hub } from './hub.js';
-const ORIGINS = ['https://damcuoichuot.com', 'https://www.damcuoichuot.com', 'http://localhost', 'http://127.0.0.1'];
+const ORIGINS = ['https://damcuoichuot.com', 'https://www.damcuoichuot.com', 'http://localhost', 'http://127.0.0.1', 'dcc://localhost'];   // dcc://localhost = the iOS app (WKWebView, bundled game)
 const JSON_HEAD = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
 
 export class Market {
