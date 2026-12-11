@@ -75,6 +75,10 @@ name = "JIGSAW_TC"
 class_name = "JigsawTC"
 
 [[durable_objects.bindings]]
+name = "JIGSAW_XC"
+class_name = "JigsawXC"
+
+[[durable_objects.bindings]]
 name = "JIGSAW_ROOM"
 class_name = "JigsawRoom"
 
@@ -190,3 +194,8 @@ new_sqlite_classes = ["JigsawBM"]
 [[migrations]]
 tag = "v22"
 new_sqlite_classes = ["JigsawTC"]
+
+# 2026-12-10: the seventeenth print (Mùa xuân vùng cao, 2255 pieces), its own object and storage
+[[migrations]]
+tag = "v23"
+new_sqlite_classes = ["JigsawXC"]

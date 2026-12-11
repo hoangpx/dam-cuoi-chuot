@@ -535,3 +535,6 @@ export class JigsawBM extends makeJigsaw({ pic: 'bm1', cols: 66, rows: 44, pw: 3
 
 // the sixteenth print (2026-12-04): Táo Công, 40 x 55 = 2200 pieces of 50 px (2000 x 2750, img/ch10/tao-cong.jpg). In the list from the start. Same guards as every print
 export class JigsawTC extends makeJigsaw({ pic: 'tc1', cols: 40, rows: 55, pw: 2000, ph: 2750, freeze: false }) {}
+
+// the seventeenth print (2026-12-10): Mùa xuân vùng cao, 41 x 55 = 2255 pieces of 50 px (2050 x 2750, img/ch10/xuan-vung-cao.jpg). In the list from the start. Same guards as every print
+export class JigsawXC extends makeJigsaw({ pic: 'xc1', cols: 41, rows: 55, pw: 2050, ph: 2750, freeze: false }) {}
