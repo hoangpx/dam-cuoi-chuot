@@ -171,7 +171,7 @@ export default {
       const nc = async () => (await env.JIGSAW_NC.get(env.JIGSAW_NC.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
       const bm = async () => (await env.JIGSAW_BM.get(env.JIGSAW_BM.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
       const tc = async () => (await env.JIGSAW_TC.get(env.JIGSAW_TC.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
-      const xc = async () => (await env.JIGSAW_XC.get(env.JIGSAW_XC.idFromName('main')).fexch(new Request(u.origin + '/count'))).text();
+      const xc = async () => (await env.JIGSAW_XC.get(env.JIGSAW_XC.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
       if (u.pathname === '/jg-list') return new Response(await memo('jgl', 30000, async () => '{"puzzles":{"dcm":' + FROZEN_COUNT + ',"vq":' + await vq() + ',"dg":' + await dg() + ',"lh":' + await lh() + ',"ly":' + await ly() + ',"lo":' + await lo() + ',"nh":' + await nh() + ',"hb":' + await hb() + ',"tb":' + await tb() + ',"td":' + await td() + ',"cc":' + await cc() + ',"ot":' + await ot() + ',"nc":' + await nc() + ',"bm":' + await bm() + ',"tc":' + await tc() + ',"xc":' + await xc() + '}}'), { headers: h });
       const pp = u.searchParams.get('p');
       return new Response(await memo('jgo' + pp, 30000, async () => pp === 'vq' ? await vq() : pp === 'dg' ? await dg() : pp === 'lh' ? await lh() : pp === 'ly' ? await ly() : pp === 'lo' ? await lo() : pp === 'nh' ? await nh() : pp === 'hb' ? await hb() : pp === 'tb' ? await tb() : pp === 'td' ? await td() : pp === 'cc' ? await cc() : pp === 'ot' ? await ot() : pp === 'nc' ? await nc() : pp === 'bm' ? await bm() : pp === 'tc' ? await tc() : pp === 'xc' ? await xc() : FROZEN_COUNT), { headers: h });
