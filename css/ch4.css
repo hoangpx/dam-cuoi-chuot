@@ -785,3 +785,24 @@ body.c4 select,body.c4 input,body.c4 textarea,body.c4 button{font-family:var(--b
 /* a shut stall in the HUD's ware list (owner 2026-11-15) */
 #c4Stock .w.shut,#p4Stock .w.shut{color:#a3332a;opacity:.85}
 #c4Stock.none{display:none!important}   /* every stall shut: no empty box in the corner */
+
+/* Lịch trong sổ tay (js/ch4/lehoi.js) */
+.lichHead{display:flex;align-items:center;justify-content:space-between;margin:2px 0 6px;font-family:var(--display);font-size:15px}
+.lichHead button{font-size:20px;font-weight:900;width:36px;height:30px;border:2px solid var(--ink);background:#f6f0e2;color:var(--ink);cursor:pointer;border-radius:10px}
+.lichGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.lichGrid .lc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;padding:2px 0;border:2px solid var(--ink);background:#f6f0e2;color:var(--ink);cursor:pointer;border-radius:8px;font-family:inherit}
+.lichGrid .lc b{font-size:14px}
+.lichGrid .lc.past{opacity:.55}
+.lichGrid .lc.off{opacity:.25;cursor:default}
+.lichGrid .lc.today{background:#ffe08a}
+.lichGrid .lc.sel{outline:3px solid #a3332a;outline-offset:-1px}
+.lichGrid .lc span{display:flex;gap:2px;height:7px}
+.lichKey{font-size:12px;opacity:.8;margin:6px 0}
+.lichGrid i,.lichKey i{display:inline-block;width:7px;height:7px;border-radius:50%}
+.lichGrid i.f,.lichKey i.f{background:#a3332a}
+.lichGrid i.t,.lichKey i.t{background:#c98a1c}
+.lichGrid i.n,.lichKey i.n{background:#2f6a4c}
+.card4 h4 small{font-weight:600;font-size:12px;opacity:.75}
+.lichNote input{width:100%;box-sizing:border-box;padding:8px;border:2px solid var(--ink);border-radius:8px;font:inherit;font-size:14px;background:#fffaf0}
+.lichNote .row{display:flex;gap:6px;margin-top:6px}
+.lichRow{display:block;width:100%;text-align:left;margin:0 0 4px;padding:6px 8px;border:2px solid var(--ink);border-radius:8px;background:#f6f0e2;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
