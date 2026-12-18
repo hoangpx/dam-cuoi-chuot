@@ -36,6 +36,10 @@ EDITS = {
     'index.html': [
         ("<span>Đang khắc ván…</span>", "<span>Đang tải…</span>"),
     ],
+    # no card for the adult game Đời in the iOS app
+    'js/core/hub.js': [
+        ("const DOI_CARD = true;", "const DOI_CARD = false;"),
+    ],
 }
 
 bad = 0

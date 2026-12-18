@@ -76,6 +76,14 @@ html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);overflow
 .card b{display:block;font-family:var(--display);font-weight:900;font-size:22px}
 .card .st{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;border:1.5px solid var(--ink);padding:2px 8px;background:rgba(242,236,222,.8)}
 .card .st.done{background:var(--son);color:var(--diep)}
+.card.doi-card{background:#16131a;color:#eadfce;border-color:#16131a;box-shadow:4px 4px 0 rgba(29,25,21,.3),0 10px 28px rgba(0,0,0,.35);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.card.doi-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(-45deg,#e0a526 0 10px,#14100d 10px 20px)}
+.card.doi-card .dk{order:1;font-size:9px;letter-spacing:.18em;white-space:nowrap;text-transform:uppercase;color:#8f8272;margin-top:4px}
+.card.doi-card .dl{order:2;font-size:58px;font-weight:900;line-height:1;letter-spacing:.06em;color:#ffb52e;text-shadow:0 0 2px #ffdf9a,0 0 12px rgba(255,150,30,.75),0 0 30px rgba(255,90,20,.5);margin:2px 0}
+.card.doi-card .cd{order:3;color:#b9ad9c;margin:2px 0}
+.card.doi-card .dg{order:4;display:inline-block;background:transparent;margin-top:6px;padding:5px 12px;border:1px solid rgba(255,190,60,.6);border-radius:4px;color:#ffcf6a;font-size:12px;font-weight:800;letter-spacing:.06em}
+.card.doi-card:hover .dg,.card.doi-card:focus-visible .dg{background:rgba(255,190,60,.12)}
+.card.doi-card:focus-visible{outline-color:#ffb52e}
 .card[disabled]{cursor:not-allowed;filter:grayscale(.85);opacity:.6}
 .tag{font-family:var(--body);font-weight:600;font-size:13px;background:rgba(242,236,222,.9);border:2px solid var(--ink);padding:5px 10px}
 #toast{position:fixed;left:16px;right:16px;top:20%;text-align:center;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s}

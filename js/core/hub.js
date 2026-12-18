@@ -1,5 +1,17 @@
 /* Title → chapter picker → album, the end-screen buttons, and input that is routed to the active chapter. */
 
+// Đời: a different game by the same owner, not a chapter and not about the mouse wedding; asks before leaving
+const DOI_CARD = true;
+const DOI_URL = 'https://doi.damcuoichuot.com/';
+function doiCard() {
+  const b = document.createElement('button');
+  b.className = 'card doi-card';   // styled like the Đời login screen (css/base.css .doi-card)
+  b.innerHTML = `<div class="dk">${lg('Thành phố không bao giờ ngủ', 'The city that never sleeps')}</div><div class="dl">ĐỜI</div><p class="cd">${lg('Game khác, không thuộc Đám Cưới Chuột. Nhập vai đường phố, dành cho người lớn.', 'Another game, not part of Đám Cưới Chuột. A street role-playing game for adults.')}</p><span class="dg">${lg('Game khác · 16+', 'Another game · 16+')}</span>`;
+  b.addEventListener('click', () => { $('#doiAsk').hidden = false; setTimeout(() => $('#doiNo').focus(), 30); });
+  return b;
+}
+$('#doiNo').addEventListener('click', () => { $('#doiAsk').hidden = true; });
+$('#doiGo').addEventListener('click', () => { $('#doiAsk').hidden = true; trackSend('game-doi'); window.open(DOI_URL, '_blank', 'noopener'); });
 function showChapters() {
   trackLeave(); S.mode = 'chapters'; hideChapterHuds();
   $('#title').hidden = true; $('#end').hidden = true; $('#album').hidden = true; $('#chapters').hidden = false;
@@ -16,6 +28,7 @@ function showChapters() {
     b.addEventListener('click', () => { if (c.locked) return; if (IS_EN && !LANG_READY.has(c.ch)) toast(tr('This chapter is still in Vietnamese. A translation is coming soon!'), 3.6); const ch = chapterById(c.ch); if (ch.direct) { trackSend('mo/chuong-' + c.ch); ch.direct(); } else showAlbum(c.ch); });   // direct(): a chapter with no album starts straight away
     box.appendChild(b);
   });
+  try { if (DOI_CARD && !instAndroidApp()) box.appendChild(doiCard()); } catch (e) {}   // a separate adult game, web only (not in the Android or iOS app)
   setTimeout(() => { const f = $('#chapCards .card:not([disabled])'); f && f.focus(); }, 30);
   setTimeout(() => { if (S.mode === 'chapters' && typeof instPeek === 'function') instPeek(); }, 1500);   // the mouse asks about the home screen
 }
