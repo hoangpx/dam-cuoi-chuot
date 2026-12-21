@@ -1,7 +1,7 @@
 /* Title → chapter picker → album, the end-screen buttons, and input that is routed to the active chapter. */
 
 // Đời: a different game by the same owner, not a chapter and not about the mouse wedding; asks before leaving
-const DOI_CARD = true;
+const DOI_CARD = false;   // tạm ẩn (chủ game, 2026-12-21)
 const DOI_URL = 'https://doi.damcuoichuot.com/';
 function doiCard() {
   const b = document.createElement('button');
