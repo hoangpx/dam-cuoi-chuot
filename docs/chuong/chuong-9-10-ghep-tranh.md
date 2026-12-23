@@ -85,3 +85,5 @@ Bức thứ chín: Hai Bà Trưng ra trận (owner, 2026-11-07: "tiếp đẩy t
 Tranh thứ mười bốn (2026-11-24): Dùng nông cụ cải tiến, 61 × 49 = 2989 mảnh (3050 × 2450, img/ch10/nong-cu.jpg, cắt từ ảnh 4608 × 3712 bỏ 10 px dưới). Id 'nc', đối tượng JigsawNC (migration v20), hiện ngay từ đầu, có mọi luật chống tự động như các tranh khác. VERSION 2026-11-24b.
 
 Tranh thứ mười lăm (2026-11-26): Bịt mắt bắt dê, 66 × 44 = 2904 mảnh (3300 × 2200, img/ch10/bit-mat-bat-de.jpg, cắt từ ảnh 5056 × 3392 bỏ 10 px trên, 11 px dưới). Id 'bm', đối tượng JigsawBM (migration v21), hiện ngay từ đầu, đủ luật chống tự động. CẦN `cd server/phong-choi && npx wrangler deploy` rồi push trang. VERSION 2026-11-26b.
+
+2026-12-23: thêm tranh Thánh Gióng (id tg, 58x39 = 2262 mảnh, migration v24). Ghép tranh riêng TẮT để tiết kiệm (chủ dự án): JG_ROOMS_ON = false (js/ghepchung/game.js) và ROOMS_OFF = true (server/phong-choi/src/jigsawroom.js; /jgr/* trả 410, không quét xoá phòng, dữ liệu phòng còn giữ). Bật lại: đổi cả hai cờ rồi deploy; khi bật, phòng cũ quá hạn sẽ bị quét xoá.

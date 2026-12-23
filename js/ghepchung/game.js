@@ -9,8 +9,10 @@ try { const s = JSON.parse(localStorage.getItem('dcc.jg') || 'null'); if (s && t
 const jgPersist = () => { try { localStorage.setItem('dcc.jg', JSON.stringify(JG_SAVE)); } catch (e) {} };
 
 const JG = { tab: 'chung', gvel: 0, G: null, im: null, welcome: null, id: null, players: [], conn: 'connecting', chat: new Map(), emo: new Map(), tray: false, trayBtns: [], btns: [], ui: null, board: null, bscroll: 0, drag: null, t: 0, flash: null, st: 0, mvT: 0, mvKey: '', doneAt: 0, conf: [], bad: false, pos: new Map(), joinedN: 0, pz: null, L: null, list: {}, listAt: 0, listBusy: false, thumbs: {}, gscroll: 0, rooms: null, roomsMeta: null, room: null, rthumbs: {}, pw: {} };
+const JG_ROOMS_ON = false;   // private rooms switched off (owner, 2026-12-23, to save money): no tab, no list asked; the server says the same (ROOMS_OFF)
 // the prints: the newest first. cols x rows is the cut (the server has the same numbers); the thumbnails are small copies for the list
 const JG_PUZZLES = [
+  { id: 'tg', pic: { id: 'tg', src: 'img/ch10/thanh-giong.jpg', w: 2900, h: 1950, vi: 'Thánh Gióng', en: 'Saint Giong' }, thumb: 'img/ch10/thumb-tg.jpg', cols: 58, rows: 39 },
   { id: 'xc', pic: { id: 'xc', src: 'img/ch10/xuan-vung-cao.jpg', w: 2050, h: 2750, vi: 'Mùa xuân vùng cao', en: 'Spring in the Highlands' }, thumb: 'img/ch10/thumb-xc.jpg', cols: 41, rows: 55 },
   { id: 'tc', pic: { id: 'tc', src: 'img/ch10/tao-cong.jpg', w: 2000, h: 2750, vi: 'Táo Công', en: 'The Kitchen God' }, thumb: 'img/ch10/thumb-tc.jpg', cols: 40, rows: 55 },
   { id: 'bm', pic: { id: 'bm', src: 'img/ch10/bit-mat-bat-de.jpg', w: 3300, h: 2200, vi: 'Bịt mắt bắt dê', en: 'Blindfold Goat Catching' }, thumb: 'img/ch10/thumb-bm.jpg', cols: 66, rows: 44 },
@@ -93,7 +95,7 @@ const jgGone = pz => { const i = JG.list && JG.list[pz.id]; return !!(pz.hideMin
 const jgShown = () => JG_PUZZLES.filter(pz => !jgGone(pz) && (!pz.after || jgPeek() || jgFin(JG.list && JG.list[pz.after])));
 function jgListAsk(force) {
   if (JG.listBusy || (!force && Date.now() - JG.listAt < 60000)) return; JG.listBusy = true; JG.listAt = Date.now();
-  const rooms = fetch(JG_BASE + '/jgr/list?dev=' + encodeURIComponent(p4Device())).then(r => r.json()).then(j => { if (j && j.rooms) { JG.rooms = j.rooms; JG.roomsMeta = { canCreate: !!j.canCreate, total: j.total || 0 }; jgrThumbs(); } }).catch(() => {});
+  const rooms = !JG_ROOMS_ON ? null : fetch(JG_BASE + '/jgr/list?dev=' + encodeURIComponent(p4Device())).then(r => r.json()).then(j => { if (j && j.rooms) { JG.rooms = j.rooms; JG.roomsMeta = { canCreate: !!j.canCreate, total: j.total || 0 }; jgrThumbs(); } }).catch(() => {});
   const prints = fetch(JG_LIST_URL).then(r => r.json()).then(j => { if (j && j.puzzles) JG.list = j.puzzles; }).catch(() => {});
   Promise.all([rooms, prints]).then(() => { JG.listBusy = false; });
 }
@@ -311,12 +313,12 @@ function jgrThumbs() { for (const r of JG.rooms || []) { const k = r.id + ':' + 
 function jgGallery(g, W, hh) {
   g.fillStyle = 'rgba(242,236,222,.55)'; g.fillRect(0, 0, W, 56);
   hlText(g, '‹', 28, 28, 34, { w: 900 }); hlText(g, lg('Ghép Tranh', 'Print Puzzles'), 56, 28, 18, { w: 900, a: 'left' });
-  const w = Math.min(W - 24, 540), x = (W - w) / 2, gap = 12, items = jgGalItems(); let endY = 112;
+  const w = Math.min(W - 24, 540), x = (W - w) / 2, gap = 12, items = jgGalItems(), top = JG_ROOMS_ON ? 102 : 56; let endY = top + 10;
   for (const it of items) { it.y0 = endY; endY += it.h + gap; }
   const maxS = Math.max(0, endY - hh + 8), cl = Math.max(0, Math.min(maxS, JG.gscroll)); if (cl !== JG.gscroll) { JG.gscroll = cl; JG.gvel = 0; }
-  g.save(); g.beginPath(); g.rect(0, 102, W, hh - 102); g.clip();
+  g.save(); g.beginPath(); g.rect(0, top, W, hh - top); g.clip();
   for (const it of items) {
-    const y = it.y0 - JG.gscroll, cardH = it.h; if (y > hh || y + cardH < 102) continue;
+    const y = it.y0 - JG.gscroll, cardH = it.h; if (y > hh || y + cardH < top) continue;
     if (it.k === 'head') { hlText(g, it.s, x + 4, y + 18, 15, { w: 900, a: 'left' }); continue; }
     if (it.k === 'note') { hlText(g, it.s, x + w / 2, y + 28, 13, { f: hlSans, w: 700, o: false, al: .7 }); continue; }
     if (it.k === 'create') { jgCreateCard(g, x, y, w, cardH); continue; }
@@ -324,6 +326,7 @@ function jgGallery(g, W, hh) {
     jgPrintCard(g, x, y, w, cardH, it.pz);
   }
   g.restore();
+  if (!JG_ROOMS_ON) return;
   // the two tabs, pinned under the title bar (drawn last so no card shows through; the buttons are first in the list so they win over a card behind)
   g.fillStyle = 'rgba(242,236,222,.97)'; g.fillRect(0, 56, W, 46);
   const tw = (w - 8) / 2, nTu = JG.rooms ? ' (' + JG.rooms.length + ')' : '', tabs = [['chung', lg('Ghép tranh chung', 'Village prints')], ['tu', lg('Ghép tranh tự tạo', 'Your rooms') + nTu]];

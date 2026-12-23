@@ -14,6 +14,7 @@ import { cleanChat } from './chat.js';
 
 const REPORT_NEED = 3;   // reports from this many DIFFERENT networks hide a picture until the admin looks at it
 const ipKey = ip => { ip = String(ip || ''); return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip; };
+export const ROOMS_OFF = true;   // owner, 2026-12-23: private rooms are switched off to save money. The rooms and their pictures are kept, nothing is swept while off
 export const IDLE_MS = 3 * 86400000, EMPTY_MS = 86400000, SWEEP_EVERY = 3 * 3600000;   // a room nobody has joined a piece of for 3 days goes, and one that never got a single piece joined goes after 24 hours (owner, 2026-11-04; was 7 days)
 export const ROOM_PIECES = [100, 200, 500, 1000], IMG_MAX = 1900000, THUMB_MAX = 60000, ROOM_MAX = 400, DEV_RE = /^[a-z0-9]{12,40}$/;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -208,9 +209,9 @@ export class JigsawRoom extends DurableObject {
 export class JigsawReg extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.rooms = {}; this.pT = null;
-    ctx.blockConcurrencyWhile(async () => { this.rooms = (await ctx.storage.get('rooms')) || {}; if (!(await ctx.storage.getAlarm())) await ctx.storage.setAlarm(Date.now() + SWEEP_EVERY); });
+    ctx.blockConcurrencyWhile(async () => { this.rooms = (await ctx.storage.get('rooms')) || {}; if (!ROOMS_OFF && !(await ctx.storage.getAlarm())) await ctx.storage.setAlarm(Date.now() + SWEEP_EVERY); });
   }
-  async alarm() { await this.sweep().catch(e => console.log('sweep failed', String(e))); await this.ctx.storage.setAlarm(Date.now() + SWEEP_EVERY); }
+  async alarm() { if (ROOMS_OFF) return; await this.sweep().catch(e => console.log('sweep failed', String(e))); await this.ctx.storage.setAlarm(Date.now() + SWEEP_EVERY); }
   // delete every room without a join for `age` ms (a room that has no time yet starts counting now); returns the ids
   async sweep(age) {   // no `age`: 3 days idle, or 24 hours when no piece was ever joined
     const now = Date.now(), gone = [];

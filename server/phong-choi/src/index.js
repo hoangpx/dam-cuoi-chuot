@@ -24,8 +24,9 @@
    server → client: welcome, players, round, in, prog, go, hole, result, stat, idle, board, sync, ping. */
 import { DurableObject } from 'cloudflare:workers';
 import { cleanChat, CHAT_GAP } from './chat.js';
-export { JigsawV2, JigsawVQ, JigsawDG, JigsawDG3, JigsawLH, JigsawLY, JigsawLO, JigsawNH, JigsawHB, JigsawTB, JigsawTD, JigsawCC2, JigsawOT, JigsawNC, JigsawBM, JigsawTC, JigsawXC } from './jigsaw.js';
+export { JigsawV2, JigsawVQ, JigsawDG, JigsawDG3, JigsawLH, JigsawLY, JigsawLO, JigsawNH, JigsawHB, JigsawTB, JigsawTD, JigsawCC2, JigsawOT, JigsawNC, JigsawBM, JigsawTC, JigsawXC, JigsawTG } from './jigsaw.js';
 export { JigsawRoom, JigsawReg } from './jigsawroom.js';
+import { ROOMS_OFF } from './jigsawroom.js';
 import { frozenJg, FROZEN_COUNT } from './frozen.js';
 
 // Counts shown on the chapter cards are asked by every open page every 20 s. Each ask used to wake a Durable Object (billed while awake), so the
@@ -113,6 +114,7 @@ export default {
       const o = req.headers.get('Origin') || '', h = { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-headers': 'content-type, x-dev, x-pw', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
       if (ORIGIN_OK.test(o)) h['access-control-allow-origin'] = o;
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+      if (ROOMS_OFF) return new Response('{"error":"off"}', { status: 410, headers: h });
       if (u.pathname === '/jgr/ws' && req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (u.pathname !== '/jgr/thumb' && u.pathname !== '/jgr/img' && !ORIGIN_OK.test(o)) return new Response('forbidden', { status: 403 });
       const reg = env.JIGSAW_REG.get(env.JIGSAW_REG.idFromName('main')), rid = u.searchParams.get('r') || '', room = () => /^[a-z0-9]{8}$/.test(rid) ? env.JIGSAW_ROOM.get(env.JIGSAW_ROOM.idFromName(rid)) : null;
@@ -152,6 +154,7 @@ export default {
       if (u.searchParams.get('p') === 'bm') return env.JIGSAW_BM.get(env.JIGSAW_BM.idFromName('main')).fetch(req);
       if (u.searchParams.get('p') === 'tc') return env.JIGSAW_TC.get(env.JIGSAW_TC.idFromName('main')).fetch(req);
       if (u.searchParams.get('p') === 'xc') return env.JIGSAW_XC.get(env.JIGSAW_XC.idFromName('main')).fetch(req);
+      if (u.searchParams.get('p') === 'tg') return env.JIGSAW_TG.get(env.JIGSAW_TG.idFromName('main')).fetch(req);
       return frozenJg();
     }
     if (u.pathname === '/jg-online' || u.pathname === '/jg-list') {   // /jg-online?p=vq: that picture's numbers; /jg-list: every picture's, in one request
@@ -172,13 +175,14 @@ export default {
       const bm = async () => (await env.JIGSAW_BM.get(env.JIGSAW_BM.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
       const tc = async () => (await env.JIGSAW_TC.get(env.JIGSAW_TC.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
       const xc = async () => (await env.JIGSAW_XC.get(env.JIGSAW_XC.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
-      if (u.pathname === '/jg-list') return new Response(await memo('jgl', 30000, async () => '{"puzzles":{"dcm":' + FROZEN_COUNT + ',"vq":' + await vq() + ',"dg":' + await dg() + ',"lh":' + await lh() + ',"ly":' + await ly() + ',"lo":' + await lo() + ',"nh":' + await nh() + ',"hb":' + await hb() + ',"tb":' + await tb() + ',"td":' + await td() + ',"cc":' + await cc() + ',"ot":' + await ot() + ',"nc":' + await nc() + ',"bm":' + await bm() + ',"tc":' + await tc() + ',"xc":' + await xc() + '}}'), { headers: h });
+      const tg = async () => (await env.JIGSAW_TG.get(env.JIGSAW_TG.idFromName('main')).fetch(new Request(u.origin + '/count'))).text();
+      if (u.pathname === '/jg-list') return new Response(await memo('jgl', 30000, async () => '{"puzzles":{"dcm":' + FROZEN_COUNT + ',"vq":' + await vq() + ',"dg":' + await dg() + ',"lh":' + await lh() + ',"ly":' + await ly() + ',"lo":' + await lo() + ',"nh":' + await nh() + ',"hb":' + await hb() + ',"tb":' + await tb() + ',"td":' + await td() + ',"cc":' + await cc() + ',"ot":' + await ot() + ',"nc":' + await nc() + ',"bm":' + await bm() + ',"tc":' + await tc() + ',"xc":' + await xc() + ',"tg":' + await tg() + '}}'), { headers: h });
       const pp = u.searchParams.get('p');
-      return new Response(await memo('jgo' + pp, 30000, async () => pp === 'vq' ? await vq() : pp === 'dg' ? await dg() : pp === 'lh' ? await lh() : pp === 'ly' ? await ly() : pp === 'lo' ? await lo() : pp === 'nh' ? await nh() : pp === 'hb' ? await hb() : pp === 'tb' ? await tb() : pp === 'td' ? await td() : pp === 'cc' ? await cc() : pp === 'ot' ? await ot() : pp === 'nc' ? await nc() : pp === 'bm' ? await bm() : pp === 'tc' ? await tc() : pp === 'xc' ? await xc() : FROZEN_COUNT), { headers: h });
+      return new Response(await memo('jgo' + pp, 30000, async () => pp === 'vq' ? await vq() : pp === 'dg' ? await dg() : pp === 'lh' ? await lh() : pp === 'ly' ? await ly() : pp === 'lo' ? await lo() : pp === 'nh' ? await nh() : pp === 'hb' ? await hb() : pp === 'tb' ? await tb() : pp === 'td' ? await td() : pp === 'cc' ? await cc() : pp === 'ot' ? await ot() : pp === 'nc' ? await nc() : pp === 'bm' ? await bm() : pp === 'tc' ? await tc() : pp === 'xc' ? await xc() : pp === 'tg' ? await tg() : FROZEN_COUNT), { headers: h });
     }
     if (u.pathname === '/jg-sus' || u.pathname === '/jg-ban' || u.pathname === '/jg-log' || u.pathname === '/jg-reset' || u.pathname === '/jg-who' || u.pathname === '/jg-purge' || u.pathname === '/jg-revert' || u.pathname === '/jg-reports') {   // the owner's tools: who is busy, bans, the join log, a reset; ?p=dg for Đàn gà, else Vinh quy: Bearer <ADMIN secret>
       if (!env.ADMIN || req.headers.get('Authorization') !== 'Bearer ' + env.ADMIN) return new Response('forbidden', { status: 403 });
-      const pq = u.searchParams.get('p'), ns = pq === 'dg' ? env.JIGSAW_DG2 : pq === 'lh' ? env.JIGSAW_LH : pq === 'ly' ? env.JIGSAW_LY : pq === 'lo' ? env.JIGSAW_LO : pq === 'nh' ? env.JIGSAW_NH : pq === 'hb' ? env.JIGSAW_HB : pq === 'tb' ? env.JIGSAW_TB : pq === 'td' ? env.JIGSAW_TD : pq === 'cc' ? env.JIGSAW_CC : pq === 'ot' ? env.JIGSAW_OT : pq === 'nc' ? env.JIGSAW_NC : pq === 'bm' ? env.JIGSAW_BM : pq === 'tc' ? env.JIGSAW_TC : pq === 'xc' ? env.JIGSAW_XC : env.JIGSAW_VQ, path = u.pathname.replace('/jg-', '/');
+      const pq = u.searchParams.get('p'), ns = pq === 'dg' ? env.JIGSAW_DG2 : pq === 'lh' ? env.JIGSAW_LH : pq === 'ly' ? env.JIGSAW_LY : pq === 'lo' ? env.JIGSAW_LO : pq === 'nh' ? env.JIGSAW_NH : pq === 'hb' ? env.JIGSAW_HB : pq === 'tb' ? env.JIGSAW_TB : pq === 'td' ? env.JIGSAW_TD : pq === 'cc' ? env.JIGSAW_CC : pq === 'ot' ? env.JIGSAW_OT : pq === 'nc' ? env.JIGSAW_NC : pq === 'bm' ? env.JIGSAW_BM : pq === 'tc' ? env.JIGSAW_TC : pq === 'xc' ? env.JIGSAW_XC : pq === 'tg' ? env.JIGSAW_TG : env.JIGSAW_VQ, path = u.pathname.replace('/jg-', '/');
       return ns.get(ns.idFromName('main')).fetch(new Request(u.origin + path + u.search));
     }
     if (u.pathname === '/hl-sus' || u.pathname === '/hl-ban' || u.pathname === '/hl-who') {   // the owner's tools for Hội Làng: who is in the room (with address), ban / free an address or a device, find a device by name: Bearer <ADMIN secret>
