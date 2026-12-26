@@ -83,6 +83,10 @@ name = "JIGSAW_TG"
 class_name = "JigsawTG"
 
 [[durable_objects.bindings]]
+name = "JIGSAW_LV"
+class_name = "JigsawLV"
+
+[[durable_objects.bindings]]
 name = "JIGSAW_ROOM"
 class_name = "JigsawRoom"
 
@@ -208,3 +212,8 @@ new_sqlite_classes = ["JigsawXC"]
 [[migrations]]
 tag = "v24"
 new_sqlite_classes = ["JigsawTG"]
+
+# 2026-12-25: the nineteenth print (Lục Vân Tiên, 2255 pieces), its own object and storage
+[[migrations]]
+tag = "v25"
+new_sqlite_classes = ["JigsawLV"]
