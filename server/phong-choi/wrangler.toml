@@ -87,6 +87,10 @@ name = "JIGSAW_LV"
 class_name = "JigsawLV"
 
 [[durable_objects.bindings]]
+name = "JIGSAW_MU"
+class_name = "JigsawMU"
+
+[[durable_objects.bindings]]
 name = "JIGSAW_ROOM"
 class_name = "JigsawRoom"
 
@@ -217,3 +221,8 @@ new_sqlite_classes = ["JigsawTG"]
 [[migrations]]
 tag = "v25"
 new_sqlite_classes = ["JigsawLV"]
+
+# 2026-12-27: the twentieth print (Đào mương chống hạn, 2255 pieces), its own object and storage
+[[migrations]]
+tag = "v26"
+new_sqlite_classes = ["JigsawMU"]
