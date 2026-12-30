@@ -91,6 +91,10 @@ name = "JIGSAW_MU"
 class_name = "JigsawMU"
 
 [[durable_objects.bindings]]
+name = "JIGSAW_BN"
+class_name = "JigsawBN"
+
+[[durable_objects.bindings]]
 name = "JIGSAW_ROOM"
 class_name = "JigsawRoom"
 
@@ -226,3 +230,8 @@ new_sqlite_classes = ["JigsawLV"]
 [[migrations]]
 tag = "v26"
 new_sqlite_classes = ["JigsawMU"]
+
+# 2026-12-29: the twenty-first print (Bà Nguyệt, 2255 pieces), its own object and storage
+[[migrations]]
+tag = "v27"
+new_sqlite_classes = ["JigsawBN"]
