@@ -12,6 +12,7 @@ const JG = { tab: 'chung', gvel: 0, G: null, im: null, welcome: null, id: null, 
 const JG_ROOMS_ON = false;   // private rooms switched off (owner, 2026-12-23, to save money): no tab, no list asked; the server says the same (ROOMS_OFF)
 // the prints: the newest first. cols x rows is the cut (the server has the same numbers); the thumbnails are small copies for the list
 const JG_PUZZLES = [
+  { id: 'mt', pic: { id: 'mt', src: 'img/ch10/mau-thuong-ngan.jpg', w: 2100, h: 2700, vi: 'Mẫu Thượng Ngàn', en: 'The Mother Goddess of the Mountains' }, thumb: 'img/ch10/thumb-mt.jpg', cols: 42, rows: 54 },
   { id: 'bn', pic: { id: 'bn', src: 'img/ch10/ba-nguyet.jpg', w: 2050, h: 2750, vi: 'Bà Nguyệt', en: 'Lady Moon' }, thumb: 'img/ch10/thumb-bn.jpg', cols: 41, rows: 55 },
   { id: 'mu', pic: { id: 'mu', src: 'img/ch10/dao-muong.jpg', w: 2050, h: 2750, vi: 'Đào mương chống hạn', en: 'Digging Ditches Against Drought' }, thumb: 'img/ch10/thumb-mu.jpg', cols: 41, rows: 55 },
   { id: 'lv', pic: { id: 'lv', src: 'img/ch10/luc-van-tien.jpg', w: 2050, h: 2750, vi: 'Lục Vân Tiên', en: 'Luc Van Tien' }, thumb: 'img/ch10/thumb-lv.jpg', cols: 41, rows: 55 },
